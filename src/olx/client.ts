@@ -45,6 +45,15 @@ export class OlxClient {
     return this.cachedConfig;
   }
 
+  /**
+   * Base URL, resolved WITHOUT requiring credentials. This lets the public
+   * `search()` path build a URL even when no OLX_USERNAME/OLX_PASSWORD is set.
+   */
+  private get baseUrl(): string {
+    if (this.cachedConfig) return this.cachedConfig.baseUrl;
+    return (process.env.OLX_BASE_URL ?? "https://api.olx.ba").replace(/\/+$/, "");
+  }
+
   /** Force a fresh login and return the authenticated user. */
   async login(): Promise<LoginResponse> {
     const res = await fetch(`${this.config.baseUrl}/auth/login`, {
@@ -85,6 +94,33 @@ export class OlxClient {
   }
   delete<T = unknown>(path: string, opts: RequestOptions = {}) {
     return this.request<T>("DELETE", path, opts);
+  }
+
+  /**
+   * Public listing search (GET /search). This endpoint is public and does NOT
+   * require authentication, so it deliberately bypasses the token flow: no login
+   * is triggered. If a token happens to be cached already it is sent, but its
+   * absence is fine.
+   */
+  async search<T = unknown>(
+    query: RequestOptions["query"] = {}
+  ): Promise<T> {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (this.token) headers.Authorization = `Bearer ${this.token}`;
+
+    const res = await fetch(this.buildUrl("/search", query), {
+      method: "GET",
+      headers,
+    });
+    const data = await this.parseBody(res);
+    if (!res.ok) {
+      throw new OlxApiError(
+        res.status,
+        this.messageFrom(data, `Search failed (${res.status})`),
+        data
+      );
+    }
+    return data as T;
   }
 
   private async ensureToken(): Promise<string> {
@@ -142,7 +178,7 @@ export class OlxClient {
     path: string,
     query?: RequestOptions["query"]
   ): string {
-    const url = new URL(`${this.config.baseUrl}${path.startsWith("/") ? path : `/${path}`}`);
+    const url = new URL(`${this.baseUrl}${path.startsWith("/") ? path : `/${path}`}`);
     if (query) {
       for (const [key, value] of Object.entries(query)) {
         if (value !== undefined && value !== null) {

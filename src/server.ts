@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { OlxClient } from "./olx/client.js";
 import { registerAuthTools } from "./tools/auth.tools.js";
 import { registerListingReadTools } from "./tools/listings.read.js";
+import { registerListingSearchTools } from "./tools/listings.search.js";
 import { registerCategoryTools } from "./tools/categories.tools.js";
 import { registerLocationTools } from "./tools/locations.tools.js";
 import { registerListingWriteTools } from "./tools/listings.write.js";
@@ -21,6 +22,7 @@ export function createServer(client: OlxClient = new OlxClient()): McpServer {
 
   registerAuthTools(server, client);
   registerListingReadTools(server, client);
+  registerListingSearchTools(server, client);
   registerCategoryTools(server, client);
   registerLocationTools(server, client);
   registerListingWriteTools(server, client);

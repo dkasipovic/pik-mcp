@@ -69,3 +69,19 @@ export interface ListingAttributeInput {
   attribute_id: number;
   value: string | number | (string | number)[];
 }
+
+/** Response shape of GET /search. */
+export interface SearchResponse {
+  data: Listing[];
+  meta?: {
+    total?: number;
+    last_page?: number;
+    current_page?: number;
+    per_page?: number;
+    selected_category?: number;
+    [key: string]: unknown;
+  };
+  filters?: unknown[];
+  aggregations?: unknown;
+  [key: string]: unknown;
+}

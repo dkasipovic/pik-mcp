@@ -58,7 +58,7 @@ npm run inspect   # opens @modelcontextprotocol/inspector against the server
 | Group | Tools |
 |-------|-------|
 | Auth | `whoami`, `login_status` |
-| Listings (read) | `get_listing`, `get_user_listings` |
+| Listings (read) | `search_listings`, `get_listing`, `get_user_listings` |
 | Categories | `list_categories`, `get_category_children`, `get_category`, `get_category_attributes`, `get_category_brands`, `get_category_models`, `suggest_category`, `find_category` |
 | Locations | `list_countries`, `list_cities`, `get_city`, `list_country_states`, `get_canton_cities` |
 | Listings (write) | `create_listing`, `update_listing`, `publish_listing`, `refresh_listing`, `get_refresh_limits`, `get_listing_limits`, `finish_listing`, `hide_listing`, `unhide_listing`, `delete_listing` |
@@ -69,6 +69,21 @@ Destructive tools (`delete_listing`, `finish_listing`, image delete) and paid to
 (`sponsor_listing`, `set_listing_discount`) are flagged via MCP annotations and their
 descriptions. `refresh_listing` may consume a paid refresh once the free quota is
 exhausted — check `get_refresh_limits` first.
+
+### Searching listings
+
+`search_listings` performs full-text search over OLX (`GET /search`). It is
+**public and works without credentials**, so you can browse even before setting up
+login. It accepts typed filters — `q`, `category_id`, `brand_id`, `city_id`,
+`price_from`/`price_to`, `state` (condition id, e.g. `2` = used), `created_gte`
+(e.g. `"-24 hours"`), `per_page`, `page`, `sort_by`/`sort_order` — plus an
+`extra_params` object passed through verbatim for advanced keys such as attribute
+filters (`attr`, `attr_encoded`).
+
+By default it returns a **compact** summary per listing (id, title, price,
+category/brand/city ids, condition, date, cover image, and a
+`https://olx.ba/artikal/{id}` URL) alongside pagination `meta` and category
+`aggregations`. Pass `raw: true` to get the full untrimmed API payload.
 
 ### Typical create-and-publish flow
 
